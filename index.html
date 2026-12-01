@@ -193,9 +193,9 @@ function openClue(k){
   const [c,r]=k.split("-").map(Number),val=(r+1)*100,[q,a]=J[c].q[r];
   const ov=$("ov");
   ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="meta">${J[c].c} · ${val}</div><div class="clue">${q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div>${awardRow(val)}<button class="btn ghost" id="noone">No one got it</button>`;
-  ov.hidden=false;
+  ov.hidden=false;sfx.open();
   const done=()=>{if(!S.used.includes(k))S.used.push(k);closeOv();renderBoard()};
-  $("showA").onclick=()=>{$("ansBox").innerHTML=`<div class="ans">${a}</div>`};
+  $("showA").onclick=()=>{sfx.reveal();$("ansBox").innerHTML=`<div class="ans">${a}</div>`};
   $("ovx").onclick=closeOv;
   $("noone").onclick=done;
   ov.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.plus].s+=val;renderTeams();done()});
@@ -209,7 +209,7 @@ function openFinal(step=0){
     $("next").onclick=()=>openFinal(1);
   }else{
     ov.innerHTML=`<button class="btn ghost close" id="ovx">Done</button><div class="meta">${FINAL.c}</div><div class="clue">${FINAL.q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div><div class="row">${S.teams.map((t,i)=>`<div class="award"><b>${esc(t.n)} (${t.s})</b><input class="wager" id="w${i}" type="number" min="0" inputmode="numeric" placeholder="Bet"><div><button class="btn" data-r="${i}">Right</button><button class="btn ghost" data-w="${i}">Wrong</button></div></div>`).join("")}</div>`;
-    $("showA").onclick=()=>{$("ansBox").innerHTML=`<div class="ans">${FINAL.a}</div>`};
+    $("showA").onclick=()=>{sfx.reveal();$("ansBox").innerHTML=`<div class="ans">${FINAL.a}</div>`};
     const settle=(b,sign)=>{const i=+(b.dataset.r??b.dataset.w),v=Math.abs(parseInt($("w"+i).value)||0);S.teams[i].s+=sign*v;renderTeams();const box=b.parentNode;box.innerHTML=`<span>${sign>0?"+":"−"}${v} → ${S.teams[i].s}</span>`};
     ov.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>settle(b,1));
     ov.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>settle(b,-1));
@@ -228,7 +228,7 @@ function renderFeud(){
     h+=!a?`<div class="slot empty"></div>`:o?`<button class="slot open" data-i="${i}"><span>${a[0]}</span><span class="p">${a[1]}</span></button>`:`<button class="slot" data-i="${i}" aria-label="Reveal answer ${i+1}"><span class="n">${i+1}</span></button>`;
   }
   $("slots").innerHTML=h;
-  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.open=S.open.includes(i)?S.open.filter(x=>x!==i):S.open.concat(i);renderFeud()});
+  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!S.open.includes(i))sfx.ding();S.open=S.open.includes(i)?S.open.filter(x=>x!==i):S.open.concat(i);renderFeud()});
   $("bank").textContent=bank();
   $("bankLabel").textContent=S.dbl?"Round points ×2":"Round points";
   [1,2,3].forEach(n=>$("x"+n).classList.toggle("on",S.strikes>=n));
@@ -256,6 +256,12 @@ $("revealAll").onclick=()=>{S.open=F[S.round].a.map((_,i)=>i);renderFeud()};
 $("double").onclick=()=>{S.dbl=!S.dbl;renderFeud()};
 
 let ac;
+function tone(f,t0,d,type,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sfx={
+  open:()=>[784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.4,"triangle",.1)),
+  reveal:()=>{tone(1047,0,.7,"sine",.16);tone(1568,0,.7,"sine",.08);tone(2093,.12,.6,"sine",.06)},
+  ding:()=>{tone(880,0,.9,"sine",.2);tone(1760,0,.6,"sine",.07);tone(2640,0,.3,"sine",.03)}
+};
 function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 $("strike").onclick=()=>{S.strikes=S.strikes>=3?0:S.strikes+1;renderFeud();if(S.strikes){beep(110,.5);const x=$("bigx");x.textContent="✕".repeat(S.strikes);x.hidden=false;clearTimeout(x._t);x._t=setTimeout(()=>x.hidden=true,900)}};
