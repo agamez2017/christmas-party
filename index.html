@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family Christmas party, bright and festive
+   IDEA a candyland white-Christmas tree: pastel ornaments, peppermint swirls, candy-cane stripes
+   PICTURE the game board itself, filling the first screen, under an ornament garland
+   COLOUR snow white ground, navy ink, a pastel per category (pink, blue, mint, lavender, teal)
+   TYPE Bungee for values and titles, Nunito for clues and text
+   LAYOUT laptop: title bar with tabs, team scores strip, board below; phone: same order, stacked, board tiles shrink */
+:root{color-scheme:light;--bg:#fbfdff;--bg2:#ffffff;--ink:#1d2b4f;--muted:#5b6b8c;--gold:#ff4f9a;--red:#3d8bfd;--red2:#2a6fd6;--tile:#7cc0ff;--tile2:#3d8bfd;--used:#e8f0fb;--line:rgba(29,43,79,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{background:var(--bg);background-image:radial-gradient(circle at 10% -10%,#ffe0ee 0,transparent 50%),radial-gradient(circle at 100% 0,#d9ecff 0,transparent 50%),radial-gradient(#dfeefe 1.5px,transparent 2px);background-size:auto,auto,28px 28px;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:16px}
+h1{font:400 clamp(26px,4.2vw,42px)/1.05 Bungee,sans-serif;margin:0;letter-spacing:-.01em;color:var(--gold)}
+h1 span{color:var(--ink)}
+.tabs{display:flex;gap:6px;background:#e3f1ff;padding:5px;border-radius:999px}
+.tabs button{padding:9px 18px;border-radius:999px;font-weight:800;background:transparent;color:var(--muted);min-height:44px}
+.tabs button[aria-selected=true]{background:var(--gold);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:16px}
+.team{flex:1 1 180px;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.team input{flex:1;width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--ink);font:800 16px Nunito,sans-serif;padding:4px 2px}
+.team .sc{font:400 22px Bungee,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.team .sc.neg{color:#d0314f}
+.sm{background:rgba(61,139,253,.12);border-radius:10px;min-width:36px;height:36px;font-weight:900}
+.sm:hover{background:rgba(61,139,253,.22)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{color:#fff;background:var(--red);border-radius:12px;padding:10px 16px;font-weight:800;min-height:44px;box-shadow:inset 0 -3px 0 var(--red2)}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.gold{background:var(--gold);color:#fff;box-shadow:inset 0 -3px 0 #d6337c}
+.btn.ghost{background:rgba(61,139,253,.12);color:var(--ink);box-shadow:none}
+.timer{font:400 18px Bungee,sans-serif;min-width:118px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--gold);color:#fff;box-shadow:inset 0 -3px 0 #d6337c}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.8vw,10px);background:#fff;padding:clamp(6px,1vw,12px);border-radius:18px;border:10px solid transparent;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#ff8fc0 0 12px,#fff 12px 24px,#8fe3bd 24px 36px,#fff 36px 48px) border-box;box-shadow:none}
+.cat{color:#fff;background:var(--d,var(--gold));border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;font:900 clamp(12px,1.6vw,18px)/1.15 Nunito,sans-serif;text-transform:uppercase;min-height:64px;overflow-wrap:anywhere}
+.tile{background:linear-gradient(180deg,var(--l),var(--m));border-radius:12px;font:400 clamp(20px,3.6vw,40px) Bungee,sans-serif;color:var(--d);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;text-shadow:0 3px 0 rgba(255,255,255,.75);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),inset 0 3px 0 rgba(255,255,255,.6)}
+.garland{display:block;width:100%;height:56px;margin:-14px 0 4px;overflow:visible}
+.tile:hover:not(:disabled){filter:brightness(1.2)}
+.tile:disabled{background:var(--used);color:transparent;cursor:default;text-shadow:none}
+.below{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;color:var(--muted);font-size:14px}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 20%,#ffffff,#e6f2ff 55%,#ffe3ef);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,16px) max(24px,env(safe-area-inset-bottom,0px))}
+.ov .meta{font:400 clamp(16px,2.4vw,22px) Bungee,sans-serif;color:var(--gold)}
+.ov .clue{font:900 clamp(24px,4.6vw,52px)/1.2 Nunito,sans-serif;max-width:1000px;text-wrap:balance}
+.ov .ans{font:400 clamp(22px,4vw,44px)/1.2 Bungee,sans-serif;color:var(--gold);background:#e3f1ff;padding:12px 22px;border-radius:14px}
+.ov .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ov .close{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px))}
+.award{display:flex;flex-direction:column;gap:6px;background:#e3f1ff;border-radius:14px;padding:10px 12px;min-width:150px}
+.award b{font-weight:800}
+.award div{display:flex;gap:6px;justify-content:center}
+.wager{width:110px;background:#fff;color:var(--ink);border:2px solid var(--tile);border-radius:10px;padding:8px;font:800 16px Nunito,sans-serif;text-align:center}
+/* feud */
+.feud{background:#fff;border:10px solid transparent;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#ff8fc0 0 12px,#fff 12px 24px,#8fe3bd 24px 36px,#fff 36px 48px) border-box;border-radius:22px;padding:clamp(12px,2vw,24px);box-shadow:none}
+.fq{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.fq h2{font:900 clamp(20px,3vw,32px)/1.2 Nunito,sans-serif;margin:0;flex:1 1 300px}
+.bank{font:400 clamp(28px,4vw,44px) Bungee,sans-serif;color:#fff;background:var(--gold);border-radius:14px;padding:6px 18px;white-space:nowrap}
+.bank small{display:block;font:800 12px Nunito,sans-serif;color:#ffe3ef;text-align:center}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;border-radius:10px;padding:0 16px;color:#fff;background:linear-gradient(180deg,#7cc0ff,#3d8bfd);border:2px solid #bfe0ff;font:900 clamp(16px,2.2vw,24px) Nunito,sans-serif;text-align:left}
+.slot .n{width:40px;height:40px;border-radius:50%;background:#2a6fd6;display:grid;place-items:center;font:400 20px Bungee,sans-serif;margin:0 auto;border:2px solid #bfe0ff}
+.slot.open{background:linear-gradient(180deg,#ff8fc0,#ff4f9a);color:#fff;border-color:#ffd1e6}
+.slot.empty{background:#f1f6fd;border-color:var(--line);cursor:default}
+.slot .p{font:400 clamp(18px,2.4vw,26px) Bungee,sans-serif;background:rgba(0,0,0,.15);padding:4px 10px;border-radius:8px}
+.strikes{display:flex;gap:8px;align-items:center}
+.x{font:400 30px Bungee,sans-serif;color:rgba(29,43,79,.12);line-height:1}
+.x.on{color:#e0315f}
+.fctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.rounds{display:flex;gap:6px;flex-wrap:wrap}
+.rounds button{min-width:44px;min-height:44px;border-radius:10px;background:rgba(61,139,253,.12);font:400 16px Bungee,sans-serif}
+.rounds button[aria-current=true]{background:var(--gold);color:#fff}
+.bigx{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none;font:400 min(60vw,420px)/1 Bungee,sans-serif;color:#e0315f;text-shadow:0 0 40px #fff}
+.note{color:var(--muted);font-size:14px;margin:12px 0 0}
+[hidden]{display:none!important}
+@media(max-width:600px){.slots{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cat{min-height:52px;padding:6px 2px;font-size:10px;text-transform:none;overflow-wrap:normal;hyphens:auto}.tile{aspect-ratio:1/1}.team{flex-basis:140px}}
+@media(prefers-reduced-motion:no-preference){.slot.open{animation:flip .35s ease}@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="garland" id="garland" aria-hidden="true"></svg>
+  <header>
+    <h1>Christmas <span>Game Night</span></h1>
+    <div class="tabs" role="tablist">
+      <button id="tab-j" role="tab" aria-selected="true">Jeopardy</button>
+      <button id="tab-f" role="tab" aria-selected="false">Family Feud</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div id="teams" style="display:contents"></div>
+    <div class="tools">
+      <button class="btn timer" id="timer">⏱ 30s</button>
+      <button class="btn ghost" id="addTeam">+ Team</button>
+    </div>
+  </div>
+
+  <section id="view-j">
+    <div class="board" id="board"></div>
+    <div class="below">
+      <span>Tap a square to open the clue. Then tap a team's + to give points, or − to take them away.</span>
+      <div class="tools">
+        <button class="btn gold" id="finalBtn">Final Jeopardy</button>
+        <button class="btn ghost" id="resetJ">New game</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-f" hidden>
+    <div class="feud">
+      <div class="fq">
+        <h2 id="fQuestion"></h2>
+        <div class="bank"><small id="bankLabel">Round points</small><span id="bank">0</span></div>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="fctl">
+        <div class="strikes"><button class="btn" id="strike">✕ Strike</button><span class="x" id="x1">✕</span><span class="x" id="x2">✕</span><span class="x" id="x3">✕</span></div>
+        <div class="tools" id="awardF"></div>
+      </div>
+    </div>
+    <div class="below">
+      <div class="rounds" id="rounds"></div>
+      <div class="tools">
+        <button class="btn ghost" id="revealAll">Show all answers</button>
+        <button class="btn ghost" id="double">Double points: off</button>
+        <button class="btn ghost" id="resetF">New game</button>
+      </div>
+    </div>
+    <p class="note">Host: tap an answer when a player guesses it. Points add to the round total. When the round ends, give the total to the winning team. First to 300 wins.</p>
+  </section>
+</div>
+
+<div class="ov" id="ov" hidden></div>
+<div class="bigx" id="bigx" hidden>✕</div>
+
+<script>
+{
+const J=[
+ {c:"Christmas Movies",q:[["This green character steals Christmas from Whoville.","Who is the Grinch?"],["In Elf, Buddy is played by this actor.","Who is Will Ferrell?"],["In this film, a ghostly conductor takes a boy to the North Pole.","What is The Polar Express?"],["In A Christmas Story, Ralphie wants this present above all else.","What is a Red Ryder BB gun?"],["This 1946 film features the angel Clarence.","What is It's a Wonderful Life?"]]},
+ {c:"Carols",q:[["This carol says “dashing through the snow, in a one-horse open sleigh.”","What is Jingle Bells?"],["This reindeer had a very shiny nose.","Who is Rudolph?"],["In Frosty the Snowman, this item brings Frosty to life.","What is an old silk hat?"],["This carol asks you to deck these with boughs of holly.","What are the halls?"],["In The Twelve Days of Christmas, this many drummers are drumming.","What is twelve?"]]},
+ {c:"Holiday Food",q:[["Kids leave out milk and these for Santa.","What are cookies?"],["This striped, hook-shaped sweet often hangs on the tree.","What is a candy cane?"],["This creamy holiday drink is made with milk, sugar and eggs.","What is eggnog?"],["Gingerbread is flavoured mainly with this spice, as the name suggests.","What is ginger?"],["This sweet, glazed meat is a popular centrepiece for Christmas dinner, often studded with cloves or topped with pineapple.","What is ham?"]]},
+ {c:"Traditions Around the World",q:[["Children hang these by the fireplace for Santa to fill.","What are stockings?"],["If you're caught under this plant, you're supposed to share a kiss.","What is mistletoe?"],["In Mexico, kids break this candy-filled container at Christmas parties.","What is a piñata?"],["This country gives a giant Christmas tree to London's Trafalgar Square every year.","What is Norway?"],["In Germany, a pickle-shaped one of these is hidden on the tree for kids to find.","What is an ornament?"]]},
+ {c:"Santa Trivia",q:[["Santa lives at this snowy location.","What is the North Pole?"],["Santa checks this twice to see who's naughty or nice.","What is his list?"],["Santa comes down this to deliver presents.","What is the chimney?"],["This reindeer's name is the same as a Roman god of love.","Who is Cupid?"],["Santa Claus is based on this real saint.","Who is Saint Nicholas?"]]}
+];
+const FINAL={c:"Christmas Classics",q:"This Charles Dickens story features Ebenezer Scrooge and three ghosts.",a:"What is A Christmas Carol?"};
+const F=[
+ {q:"Name a popular Christmas carol or song.",a:[["We Wish You a Merry Christmas",31],["Jingle Bells",18],["Frosty the Snowman",18],["Silent Night",10],["Joy to the World",8],["Holly Jolly Christmas",7]]},
+ {q:"Name a popular drink at Christmas time.",a:[["Hot chocolate",32],["Eggnog",26],["Apple cider",15],["Coffee",10],["Wine",9],["Milk",8]]},
+ {q:"Name something you hang on a Christmas tree.",a:[["Ornaments",38],["Lights",24],["Tinsel or garland",17],["Candy canes",9],["Star or angel",7],["Bows or ribbon",5]]},
+ {q:"Name something people associate with Santa Claus.",a:[["Presents",25],["Elves",18],["Mrs. Claus",15],["Sleigh",13],["Reindeer",12],["Beard",10]]}
+];
+const PAL=[["#ffd9ea","#ff9fca","#d63c83"],["#d9edff","#93c9ff","#2a6fd6"],["#d6f7e7","#93e4bf","#1f8f5f"],["#ebe2ff","#c6b1ff","#7552d1"],["#d4f6f7","#86dfe4","#147f88"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S;
+function fresh(){return{view:"j",teams:[{n:"Elves",s:0},{n:"Reindeer",s:0}],used:[],round:0,open:[],strikes:0,dbl:false,banked:[]}}
+
+function start(d){
+  S=Object.assign(fresh(),d&&d.teams?d:{});
+  window.claude?.hot?.snapshot?.(()=>S);
+  renderAll();
+}
+
+function renderTeams(){
+  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}"><span class="sc${t.s<0?" neg":""}">${t.s}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
+  S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||"Team "+(i+1)}});
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.teams.splice(+b.dataset.rm,1);renderAll()});
+  $("addTeam").hidden=S.teams.length>=4;
+}
+
+function renderBoard(){
+  const st=c=>`style="--l:${PAL[c][0]};--m:${PAL[c][1]};--d:${PAL[c][2]}"`;
+  let h=J.map((x,c)=>`<div class="cat" ${st(c)}>${x.c}</div>`).join("");
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=c+"-"+r;h+=`<button class="tile" ${st(c)} data-k="${k}" ${S.used.includes(k)?"disabled":""} aria-label="${J[c].c} for ${(r+1)*100}">${(r+1)*100}</button>`}
+  $("board").innerHTML=h;
+  document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>openClue(b.dataset.k));
+}
+
+function awardRow(val){
+  return `<div class="row">${S.teams.map((t,i)=>`<div class="award"><b>${esc(t.n)}</b><div><button class="btn" data-plus="${i}">+${val}</button><button class="btn ghost" data-minus="${i}">−${val}</button></div></div>`).join("")}</div>`;
+}
+
+function openClue(k){
+  const [c,r]=k.split("-").map(Number),val=(r+1)*100,[q,a]=J[c].q[r];
+  const ov=$("ov");
+  ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="meta">${J[c].c} · ${val}</div><div class="clue">${q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div>${awardRow(val)}<button class="btn ghost" id="noone">No one got it</button>`;
+  ov.hidden=false;
+  const done=()=>{if(!S.used.includes(k))S.used.push(k);closeOv();renderBoard()};
+  $("showA").onclick=()=>{$("ansBox").innerHTML=`<div class="ans">${a}</div>`};
+  $("ovx").onclick=closeOv;
+  $("noone").onclick=done;
+  ov.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.plus].s+=val;renderTeams();done()});
+  ov.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.minus].s-=val;renderTeams();b.disabled=true;b.textContent="Taken"});
+}
+
+function openFinal(step=0){
+  const ov=$("ov");ov.hidden=false;
+  if(step===0){
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Back</button><div class="meta">Final Jeopardy</div><div class="clue">${FINAL.c}</div><p style="max-width:560px;color:var(--muted);margin:0">Each team secretly writes down a bet, up to their whole score. Then show the clue.</p><button class="btn gold" id="next">Show the clue</button>`;
+    $("next").onclick=()=>openFinal(1);
+  }else{
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Done</button><div class="meta">${FINAL.c}</div><div class="clue">${FINAL.q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div><div class="row">${S.teams.map((t,i)=>`<div class="award"><b>${esc(t.n)} (${t.s})</b><input class="wager" id="w${i}" type="number" min="0" inputmode="numeric" placeholder="Bet"><div><button class="btn" data-r="${i}">Right</button><button class="btn ghost" data-w="${i}">Wrong</button></div></div>`).join("")}</div>`;
+    $("showA").onclick=()=>{$("ansBox").innerHTML=`<div class="ans">${FINAL.a}</div>`};
+    const settle=(b,sign)=>{const i=+(b.dataset.r??b.dataset.w),v=Math.abs(parseInt($("w"+i).value)||0);S.teams[i].s+=sign*v;renderTeams();const box=b.parentNode;box.innerHTML=`<span>${sign>0?"+":"−"}${v} → ${S.teams[i].s}</span>`};
+    ov.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>settle(b,1));
+    ov.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>settle(b,-1));
+  }
+  $("ovx").onclick=closeOv;
+}
+function closeOv(){$("ov").hidden=true;$("ov").innerHTML=""}
+
+function bank(){const R=F[S.round];return S.open.reduce((s,i)=>s+R.a[i][1],0)*(S.dbl?2:1)}
+function renderFeud(){
+  const R=F[S.round];
+  $("fQuestion").textContent=`Round ${S.round+1}: ${R.q}`;
+  let h="";
+  for(let i=0;i<6;i++){
+    const a=R.a[i],o=S.open.includes(i);
+    h+=!a?`<div class="slot empty"></div>`:o?`<button class="slot open" data-i="${i}"><span>${a[0]}</span><span class="p">${a[1]}</span></button>`:`<button class="slot" data-i="${i}" aria-label="Reveal answer ${i+1}"><span class="n">${i+1}</span></button>`;
+  }
+  $("slots").innerHTML=h;
+  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.open=S.open.includes(i)?S.open.filter(x=>x!==i):S.open.concat(i);renderFeud()});
+  $("bank").textContent=bank();
+  $("bankLabel").textContent=S.dbl?"Round points ×2":"Round points";
+  [1,2,3].forEach(n=>$("x"+n).classList.toggle("on",S.strikes>=n));
+  const given=S.banked.includes(S.round);
+  $("awardF").innerHTML=given?`<span style="color:var(--muted);font-weight:800">Points given</span>`:S.teams.map((t,i)=>`<button class="btn gold" data-g="${i}">Give to ${esc(t.n)}</button>`).join("");
+  $("awardF").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.g].s+=bank();S.banked.push(S.round);renderTeams();renderFeud()});
+  $("rounds").innerHTML=F.map((_,i)=>`<button data-r="${i}" aria-current="${i===S.round}">${i+1}</button>`).join("");
+  $("rounds").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.round=+b.dataset.r;S.open=[];S.strikes=0;renderFeud()});
+  $("double").textContent="Double points: "+(S.dbl?"on":"off");
+}
+
+function renderView(){
+  $("view-j").hidden=S.view!=="j";$("view-f").hidden=S.view!=="f";
+  $("tab-j").setAttribute("aria-selected",S.view==="j");$("tab-f").setAttribute("aria-selected",S.view==="f");
+}
+function renderAll(){renderTeams();renderBoard();renderFeud();renderView()}
+
+$("tab-j").onclick=()=>{S.view="j";renderView()};
+$("tab-f").onclick=()=>{S.view="f";renderView()};
+$("addTeam").onclick=()=>{S.teams.push({n:"Team "+(S.teams.length+1),s:0});renderAll()};
+$("finalBtn").onclick=()=>openFinal(0);
+$("resetJ").onclick=()=>{S.used=[];S.teams.forEach(t=>t.s=0);renderAll()};
+$("resetF").onclick=()=>{S.round=0;S.open=[];S.strikes=0;S.banked=[];S.teams.forEach(t=>t.s=0);renderAll()};
+$("revealAll").onclick=()=>{S.open=F[S.round].a.map((_,i)=>i);renderFeud()};
+$("double").onclick=()=>{S.dbl=!S.dbl;renderFeud()};
+
+let ac;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+$("strike").onclick=()=>{S.strikes=S.strikes>=3?0:S.strikes+1;renderFeud();if(S.strikes){beep(110,.5);const x=$("bigx");x.textContent="✕".repeat(S.strikes);x.hidden=false;clearTimeout(x._t);x._t=setTimeout(()=>x.hidden=true,900)}};
+
+let tLeft=0,tId=null;
+const tb=$("timer");
+function tShow(){tb.textContent=tId?`⏱ ${tLeft}s`:"⏱ 30s";tb.classList.toggle("low",!!tId&&tLeft<=5)}
+tb.onclick=()=>{
+  if(tId){clearInterval(tId);tId=null;tShow();return}
+  tLeft=30;beep(660,.1);
+  tId=setInterval(()=>{tLeft--;if(tLeft<=5&&tLeft>0)beep(880,.08);if(tLeft<=0){clearInterval(tId);tId=null;beep(220,.8);tb.textContent="⏱ Time!";tb.classList.add("low");setTimeout(tShow,2000);return}tShow()},1000);
+  tShow();
+};
+const G=$("garland");
+function drawGarland(){
+  const W=G.clientWidth;if(!W)return;
+  const n=Math.max(7,Math.floor(W/54)),sw=Math.max(2,Math.round(W/330)),seg=W/sw;
+  let path="",items="";
+  for(let k=0;k<sw;k++){const x0=k*seg;path+=`M${x0} 8 Q${x0+seg/2} 40 ${x0+seg} 8 `}
+  for(let i=0;i<n;i++){
+    const x=(i+.5)*W/n,k=Math.min(sw-1,Math.floor(x/seg)),t=(x-k*seg)/seg,y=8+64*t*(1-t),c=PAL[i%5];
+    if(i%2){const r=9;items+=`<g transform="translate(${x.toFixed(1)},${(y+r+1).toFixed(1)})"><circle r="${r}" fill="${c[2]}"/><circle r="${r/2}" fill="none" stroke="#fff" stroke-width="${r}" stroke-dasharray="${(Math.PI*r/12).toFixed(2)}"/><circle r="${r}" fill="none" stroke="${c[2]}" stroke-width="1.5"/></g>`}
+    else{const r=11;items+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-3" y="-1" width="6" height="5" rx="1" fill="#c3c9d4"/><circle cy="${r+3}" r="${r}" fill="${c[1]}"/><path d="M${-r} ${r+3}h${2*r}" stroke="${c[0]}" stroke-width="3"/><circle cx="${-r/3}" cy="${r+3-r/3}" r="${r/3.5}" fill="#fff" opacity=".75"/></g>`}
+  }
+  G.innerHTML=`<path d="${path}" fill="none" stroke="#c3c9d4" stroke-width="2"/>`+items;
+}
+const gro=new ResizeObserver(drawGarland);gro.observe(G);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv()});
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
