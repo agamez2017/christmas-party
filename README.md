@@ -2,8 +2,10 @@
 
 Christmas Jeopardy and Family Feud for a party, played in the browser on a laptop or TV.
 
-- **Jeopardy:** five categories, 25 clues and Final Jeopardy, with team scores.
-- **Family Feud:** four rounds, strikes, round totals and double points.
-- A 30-second timer for both.
+- **Jeopardy:** five categories, 25 clues, two hidden Daily Doubles and Final Jeopardy. Shows which team picks next.
+- **Family Feud:** four rounds with face-off, strikes, steals and double points. First to 300 wins.
+- Winner celebration, undo, a 30-second timer, and progress that survives a page refresh.
 
-Open `index.html`, or play it on GitHub Pages.
+**Host keys:** Space = timer, A = show answer, 1–6 = flip a Feud answer, X = strike, U = undo, F = full screen, ? = list of keys.
+
+Play it at https://agamez2017.github.io/christmas-party/

@@ -80,6 +80,28 @@ h1 span{color:var(--ink)}
 .rounds button[aria-current=true]{background:var(--gold);color:#fff}
 .bigx{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none;font:400 min(60vw,420px)/1 Bungee,sans-serif;color:#e0315f;text-shadow:0 0 40px #fff}
 .note{color:var(--muted);font-size:14px;margin:12px 0 0}
+.status{font-weight:800;color:var(--ink)}
+.turn{font:800 12px Nunito,sans-serif;padding:4px 9px;border-radius:999px;background:rgba(61,139,253,.12);color:var(--muted);white-space:nowrap;min-height:28px}
+.turn.on{background:var(--gold);color:#fff}
+.team.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,79,154,.22)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+kbd{font:800 .72em Nunito,sans-serif;background:rgba(255,255,255,.35);border-radius:6px;padding:1px 6px;margin-left:6px}
+.btn.ghost kbd{background:rgba(29,43,79,.08)}
+.fmsg{font-weight:900;color:var(--ink);margin-right:4px}
+.slot.free{background:linear-gradient(180deg,#f5f8fc,#e6edf7);color:var(--muted);border-color:var(--line);cursor:default}
+.slot.free .p{text-decoration:line-through;background:rgba(29,43,79,.07)}
+.dd{font:400 clamp(40px,8vh,96px)/1 Bungee,sans-serif;background:linear-gradient(90deg,#ff4f9a,#3d8bfd,#1f8f5f,#7552d1,#ff4f9a);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%}
+.ov .sub{max-width:620px;color:var(--muted);margin:0;font-weight:700}
+.award.out{opacity:.55}
+.keys{display:grid;grid-template-columns:auto auto;gap:10px 22px;text-align:left;font-size:clamp(16px,2.4vh,26px)}
+.keys kbd{font-size:.9em;background:#e3f1ff;padding:3px 10px;margin:0}
+#cel{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 40%,#fff,#ffe3ef 60%,#d9edff);display:grid;place-items:center}
+#cel canvas{position:absolute;inset:0;width:100%;height:100%}
+.celbox{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:24px}
+.celtop{font:800 clamp(18px,3vh,32px) Nunito,sans-serif;color:var(--muted)}
+.celbig{font:400 clamp(48px,14vh,160px)/1 Bungee,sans-serif;color:var(--gold);text-shadow:0 6px 0 #ffd1e6;overflow-wrap:anywhere}
+.celsub{font:800 clamp(18px,3.4vh,36px) Nunito,sans-serif;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.dd{animation:shine 2s linear infinite}@keyframes shine{to{background-position:200% 0}}}
 [hidden]{display:none!important}
 @media(max-width:600px){.slots{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cat{min-height:52px;padding:6px 2px;font-size:10px;text-transform:none;overflow-wrap:normal;hyphens:auto}.tile{aspect-ratio:1/1}.team{flex-basis:140px}}
 /* big screen / TV: fill the whole screen, no scrolling, everything sized to the screen height */
@@ -100,7 +122,11 @@ h1{font-size:min(5.4vh,3.6vw)}
 .cat{font-size:min(2.6vh,1.7vw);min-height:9vh;padding:.8vh .6vw;border-radius:1vh}
 .tile{aspect-ratio:auto;font-size:min(7.5vh,4.6vw);border-radius:1.4vh}
 .below{margin-top:1.2vh}
-.below>span,.note{display:none}
+.note{display:none}
+.status,.fmsg{font-size:min(2.6vh,1.8vw)}
+.turn{font-size:min(1.8vh,1.2vw);padding:.4vh .8vw;min-height:3.6vh}
+.dd{font-size:min(11vh,7vw)}
+.ov .sub{font-size:min(2.8vh,1.9vw);max-width:60vw}
 .feud{flex:1;min-height:0;display:flex;flex-direction:column;border-width:1.4vh;padding:2vh 2vw}
 .fq{margin-bottom:2vh;flex-wrap:nowrap}
 .fq h2{font-size:min(5vh,3.2vw)}
@@ -139,7 +165,9 @@ h1{font-size:min(5.4vh,3.6vw)}
     <div id="teams" style="display:contents"></div>
     <div class="tools">
       <button class="btn timer" id="timer">⏱ 30s</button>
+      <button class="btn ghost" id="undo" title="Undo (U)" disabled>↶ Undo</button>
       <button class="btn ghost" id="addTeam">+ Team</button>
+      <button class="btn ghost" id="keys" title="Keyboard shortcuts (?)">⌨ Keys</button>
       <button class="btn ghost" id="fs" title="Full screen (F)">⛶ Full screen</button>
     </div>
   </div>
@@ -147,7 +175,7 @@ h1{font-size:min(5.4vh,3.6vw)}
   <section id="view-j">
     <div class="board" id="board"></div>
     <div class="below">
-      <span>Tap a square to open the clue. Then tap a team's + to give points, or − to take them away.</span>
+      <span class="status" id="jStatus"></span>
       <div class="tools">
         <button class="btn gold" id="finalBtn">Final Jeopardy</button>
         <button class="btn ghost" id="resetJ">New game</button>
@@ -175,12 +203,13 @@ h1{font-size:min(5.4vh,3.6vw)}
         <button class="btn ghost" id="resetF">New game</button>
       </div>
     </div>
-    <p class="note">Host: tap an answer when a player guesses it. Points add to the round total. When the round ends, give the total to the winning team. First to 300 wins.</p>
+    <p class="note">Host: pick who plays after the face-off, tap answers as they're guessed, and after three strikes the next team gets one guess to steal. First to 300 wins.</p>
   </section>
 </div>
 
 <div class="ov" id="ov" hidden></div>
 <div class="bigx" id="bigx" hidden>✕</div>
+<div id="cel" hidden></div>
 
 <script>
 {
@@ -201,120 +230,271 @@ const F=[
 const PAL=[["#ffd9ea","#ff9fca","#d63c83"],["#d9edff","#93c9ff","#2a6fd6"],["#d6f7e7","#93e4bf","#1f8f5f"],["#ebe2ff","#c6b1ff","#7552d1"],["#d4f6f7","#86dfe4","#147f88"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S;
-function fresh(){return{view:"j",teams:[{n:"Elves",s:0},{n:"Reindeer",s:0}],used:[],round:0,open:[],strikes:0,dbl:false,banked:[]}}
+const KEY="xmas-game-night-v2",WIN=300;
+let S,hist=[];
 
-function start(d){
-  S=Object.assign(fresh(),d&&d.teams?d:{});
-  window.claude?.hot?.snapshot?.(()=>S);
+/* ---------- state, saving, undo ---------- */
+function pickDD(){const cols=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,2);return cols.map(c=>c+"-"+(1+Math.floor(Math.random()*4)))}
+function fresh(){return{view:"j",teams:[{n:"Elves",s:0,f:0},{n:"Reindeer",s:0,f:0}],used:[],dd:pickDD(),picker:0,finalDone:{},round:0,open:[],free:[],strikes:0,dbl:false,banked:{},control:null,stealing:false,feudWon:false}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return v&&v.teams?v:null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function updUndo(){$("undo").disabled=!hist.length}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();updUndo()}
+function act(fn){snap();fn();save()}
+function undo(){
+  if(!hist.length)return;
+  S=JSON.parse(hist.pop());updUndo();save();
+  const ov=$("ov"),k=ov.dataset.k;
   renderAll();
+  if(!ov.hidden&&k){if(S.used.includes(k))closeOv();else if(!S.dd.includes(k))openClue(k,true)}
 }
 
+function start(d){
+  S=Object.assign(fresh(),(d&&d.teams)?d:(load()||{}));
+  S.teams.forEach(t=>{t.s=t.s||0;t.f=t.f||0});
+  if(!S.banked||Array.isArray(S.banked))S.banked={};
+  window.claude?.hot?.snapshot?.(()=>S);
+  renderAll();updUndo();save();
+}
+
+/* ---------- teams bar ---------- */
+const sk=()=>S.view==="j"?"s":"f";
+function stealer(){return S.control==null?null:(S.control+1)%S.teams.length}
+function turnIdx(){return S.view==="j"?S.picker:(S.stealing?stealer():S.control)}
 function renderTeams(){
-  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}"><span class="sc${t.s<0?" neg":""}">${t.s}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
-  S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||"Team "+(i+1)}});
-  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.teams.splice(+b.dataset.rm,1);renderAll()});
+  const k=sk(),on=turnIdx(),lab=S.view==="j"?"Picks next":(S.stealing?"Stealing":"Playing");
+  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team${i===on?" on":""}"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}"><button class="turn${i===on?" on":""}" data-turn="${i}" title="${S.view==="j"?"Make this team pick next":"Give this team control"}">${i===on?lab:"☆"}</button><span class="sc${t[k]<0?" neg":""}">${t[k]}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
+  S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||"Team "+(i+1);save();renderStatus();if(S.view==="f")renderFeudCtl()}});
+  document.querySelectorAll("[data-turn]").forEach(b=>b.onclick=()=>act(()=>{const i=+b.dataset.turn;if(S.view==="j")S.picker=i;else{S.control=i;S.stealing=false}renderTeams();renderStatus();if(S.view==="f")renderFeud()}));
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>act(()=>{S.teams.splice(+b.dataset.rm,1);S.picker=Math.min(S.picker,S.teams.length-1);if(S.control!=null&&S.control>=S.teams.length){S.control=null;S.stealing=false}renderAll()}));
   $("addTeam").hidden=S.teams.length>=4;
 }
 
+/* ---------- Jeopardy ---------- */
 function renderBoard(){
   const st=c=>`style="--l:${PAL[c][0]};--m:${PAL[c][1]};--d:${PAL[c][2]}"`;
   let h=J.map((x,c)=>`<div class="cat" ${st(c)}>${x.c}</div>`).join("");
   for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=c+"-"+r;h+=`<button class="tile" ${st(c)} data-k="${k}" ${S.used.includes(k)?"disabled":""} aria-label="${J[c].c} for ${(r+1)*100}">${(r+1)*100}</button>`}
   $("board").innerHTML=h;
   document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>openClue(b.dataset.k));
+  renderStatus();
 }
-
+function renderStatus(){
+  const left=25-S.used.length,t=S.teams[S.picker];
+  $("jStatus").textContent=left?`${t?t.n:""} pick next · ${left} clue${left===1?"":"s"} left`:"Board cleared! Time for Final Jeopardy.";
+}
 function awardRow(val){
   return `<div class="row">${S.teams.map((t,i)=>`<div class="award"><b>${esc(t.n)}</b><div><button class="btn" data-plus="${i}">+${val}</button><button class="btn ghost" data-minus="${i}">−${val}</button></div></div>`).join("")}</div>`;
 }
-
-function openClue(k){
-  const [c,r]=k.split("-").map(Number),val=(r+1)*100,[q,a]=J[c].q[r];
-  const ov=$("ov");
-  ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="meta">${J[c].c} · ${val}</div><div class="clue">${q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div>${awardRow(val)}<button class="btn ghost" id="noone">No one got it</button>`;
-  ov.hidden=false;sfx.open();
-  const done=()=>{if(!S.used.includes(k))S.used.push(k);closeOv();renderBoard()};
+function openClue(k,quiet){
+  if(S.dd.includes(k)&&!S.used.includes(k))return openDD(k,quiet);
+  const [c,r]=k.split("-").map(Number),val=(r+1)*100,[q,a]=J[c].q[r],ov=$("ov");
+  ov.dataset.k=k;
+  ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="meta">${J[c].c} · ${val}</div><div class="clue">${q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer <kbd>A</kbd></button></div>${awardRow(val)}<button class="btn ghost" id="noone">No one got it</button>`;
+  ov.hidden=false;if(!quiet)sfx.open();
+  const done=()=>{if(!S.used.includes(k))S.used.push(k);closeOv();renderBoard();renderTeams()};
   $("showA").onclick=()=>{sfx.reveal();$("ansBox").innerHTML=`<div class="ans">${a}</div>`};
   $("ovx").onclick=closeOv;
-  $("noone").onclick=done;
-  ov.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.plus].s+=val;renderTeams();done()});
-  ov.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.minus].s-=val;renderTeams();b.disabled=true;b.textContent="Taken"});
+  $("noone").onclick=()=>act(done);
+  ov.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>act(()=>{const i=+b.dataset.plus;S.teams[i].s+=val;S.picker=i;done()}));
+  ov.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>act(()=>{S.teams[+b.dataset.minus].s-=val;renderTeams();b.disabled=true;b.textContent="Taken"}));
 }
-
-function openFinal(step=0){
-  const ov=$("ov");ov.hidden=false;
-  if(step===0){
-    ov.innerHTML=`<button class="btn ghost close" id="ovx">Back</button><div class="meta">Final Jeopardy</div><div class="clue">${FINAL.c}</div><p style="max-width:560px;color:var(--muted);margin:0">Each team secretly writes down a bet, up to their whole score. Then show the clue.</p><button class="btn gold" id="next">Show the clue</button>`;
+function openDD(k,quiet){
+  const [c,r]=k.split("-").map(Number),[q,a]=J[c].q[r],ov=$("ov");
+  ov.dataset.k=k;let who=Math.min(S.picker,S.teams.length-1);
+  const bets=()=>{
+    const t=S.teams[who],max=Math.max(t.s,500);
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="dd">Daily Double!</div><div class="meta">${J[c].c}</div><p class="sub">Only the team that picked this square answers. They can bet up to ${max} points.</p><div class="row">${S.teams.map((x,i)=>`<button class="btn ${i===who?"gold":"ghost"}" data-who="${i}">${esc(x.n)}</button>`).join("")}</div><div class="award"><b>${esc(t.n)} bets</b><input class="wager" id="ddw" type="number" min="0" max="${max}" inputmode="numeric" placeholder="Up to ${max}"></div><button class="btn gold" id="ddgo">Show the clue</button>`;
+    ov.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{who=+b.dataset.who;bets()});
+    $("ddgo").onclick=()=>clue(Math.min(max,Math.max(0,parseInt($("ddw").value)||0)));
+    $("ovx").onclick=closeOv;
+  };
+  const clue=bet=>{
+    const t=S.teams[who];
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Back to board</button><div class="meta">Daily Double · ${J[c].c} · ${esc(t.n)} bet ${bet}</div><div class="clue">${q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer <kbd>A</kbd></button></div><div class="row"><button class="btn" id="ddR">Right +${bet}</button><button class="btn ghost" id="ddW">Wrong −${bet}</button></div>`;
+    sfx.open();
+    $("showA").onclick=()=>{sfx.reveal();$("ansBox").innerHTML=`<div class="ans">${a}</div>`};
+    const fin=sign=>act(()=>{S.teams[who].s+=sign*bet;S.picker=who;if(!S.used.includes(k))S.used.push(k);closeOv();renderBoard();renderTeams()});
+    $("ddR").onclick=()=>fin(1);$("ddW").onclick=()=>fin(-1);
+    $("ovx").onclick=closeOv;
+  };
+  ov.hidden=false;bets();if(!quiet)sfx.dd();
+}
+function openFinal(step){
+  const ov=$("ov");ov.hidden=false;ov.dataset.k="";
+  const elig=S.teams.map((t,i)=>t.s>0?i:-1).filter(i=>i>=0);
+  if(!step){
+    const out=S.teams.length-elig.length;
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Back</button><div class="dd">Final Jeopardy</div><div class="clue">${FINAL.c}</div><p class="sub">${elig.length?`Playing: ${elig.map(i=>esc(S.teams[i].n)).join(", ")}. Each team secretly writes down a bet, up to its own score.${out?" Teams at 0 or below sit this one out.":""}`:"No team has more than 0 points, so nobody can bet. You can still play it for fun."}</p><button class="btn gold" id="next">Show the clue</button>`;
     $("next").onclick=()=>openFinal(1);
   }else{
-    ov.innerHTML=`<button class="btn ghost close" id="ovx">Done</button><div class="meta">${FINAL.c}</div><div class="clue">${FINAL.q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer</button></div><div class="row">${S.teams.map((t,i)=>`<div class="award"><b>${esc(t.n)} (${t.s})</b><input class="wager" id="w${i}" type="number" min="0" inputmode="numeric" placeholder="Bet"><div><button class="btn" data-r="${i}">Right</button><button class="btn ghost" data-w="${i}">Wrong</button></div></div>`).join("")}</div>`;
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Done</button><div class="meta">Final Jeopardy · ${FINAL.c}</div><div class="clue">${FINAL.q}</div><div id="ansBox"><button class="btn gold" id="showA">Show answer <kbd>A</kbd></button></div><div class="row">${S.teams.map((t,i)=>elig.includes(i)?`<div class="award"><b>${esc(t.n)} (${t.s})</b><input class="wager" id="w${i}" type="number" min="0" max="${t.s}" inputmode="numeric" placeholder="Bet up to ${t.s}"><div><button class="btn" data-r="${i}">Right</button><button class="btn ghost" data-w="${i}">Wrong</button></div></div>`:`<div class="award out"><b>${esc(t.n)} (${t.s})</b><span>Sits out</span></div>`).join("")}</div>`;
     $("showA").onclick=()=>{sfx.reveal();$("ansBox").innerHTML=`<div class="ans">${FINAL.a}</div>`};
-    const settle=(b,sign)=>{const i=+(b.dataset.r??b.dataset.w),v=Math.abs(parseInt($("w"+i).value)||0);S.teams[i].s+=sign*v;renderTeams();const box=b.parentNode;box.innerHTML=`<span>${sign>0?"+":"−"}${v} → ${S.teams[i].s}</span>`};
+    startTimer();
+    const settle=(b,sign)=>{
+      const i=+(b.dataset.r??b.dataset.w),t=S.teams[i],v=Math.min(t.s,Math.abs(parseInt($("w"+i).value)||0));
+      act(()=>{t.s+=sign*v;S.finalDone[i]=1;renderTeams()});
+      b.parentNode.innerHTML=`<span>${sign>0?"+":"−"}${v} → ${t.s}</span>`;
+      if(elig.every(j=>S.finalDone[j]))setTimeout(()=>{closeOv();jWinner()},1800);
+    };
     ov.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>settle(b,1));
     ov.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>settle(b,-1));
   }
   $("ovx").onclick=closeOv;
 }
-function closeOv(){$("ov").hidden=true;$("ov").innerHTML=""}
+function jWinner(){
+  const best=Math.max(...S.teams.map(t=>t.s)),w=S.teams.filter(t=>t.s===best);
+  if(w.length>1)celebrate("It's a tie!",`${w.map(t=>t.n).join(" and ")} finish Jeopardy on ${best}`,"What a finish");
+  else celebrate(w[0].n,`win Jeopardy with ${best} points`);
+}
+function closeOv(){const ov=$("ov");ov.hidden=true;ov.innerHTML="";ov.dataset.k=""}
 
+/* ---------- Family Feud ---------- */
 function bank(){const R=F[S.round];return S.open.reduce((s,i)=>s+R.a[i][1],0)*(S.dbl?2:1)}
+function resetRound(){S.open=[];S.free=[];S.strikes=0;S.control=null;S.stealing=false}
 function renderFeud(){
   const R=F[S.round];
   $("fQuestion").textContent=`Round ${S.round+1}: ${R.q}`;
   let h="";
   for(let i=0;i<6;i++){
-    const a=R.a[i],o=S.open.includes(i);
-    h+=!a?`<div class="slot empty"></div>`:o?`<button class="slot open" data-i="${i}"><span>${a[0]}</span><span class="p">${a[1]}</span></button>`:`<button class="slot" data-i="${i}" aria-label="Reveal answer ${i+1}"><span class="n">${i+1}</span></button>`;
+    const a=R.a[i];
+    h+=!a?`<div class="slot empty"></div>`:S.open.includes(i)?`<button class="slot open" data-i="${i}"><span>${a[0]}</span><span class="p">${a[1]}</span></button>`:S.free.includes(i)?`<div class="slot open free" title="Revealed after the round: no points"><span>${a[0]}</span><span class="p">${a[1]}</span></div>`:`<button class="slot" data-i="${i}" aria-label="Reveal answer ${i+1}"><span class="n">${i+1}</span></button>`;
   }
   $("slots").innerHTML=h;
-  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!S.open.includes(i))sfx.ding();S.open=S.open.includes(i)?S.open.filter(x=>x!==i):S.open.concat(i);renderFeud()});
+  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>act(()=>{const i=+b.dataset.i;if(S.open.includes(i))S.open=S.open.filter(x=>x!==i);else{S.open.push(i);sfx.ding()}renderFeud()}));
   $("bank").textContent=bank();
   $("bankLabel").textContent=S.dbl?"Round points ×2":"Round points";
   [1,2,3].forEach(n=>$("x"+n).classList.toggle("on",S.strikes>=n));
-  const given=S.banked.includes(S.round);
-  $("awardF").innerHTML=given?`<span style="color:var(--muted);font-weight:800">Points given</span>`:S.teams.map((t,i)=>`<button class="btn gold" data-g="${i}">Give to ${esc(t.n)}</button>`).join("");
-  $("awardF").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.teams[+b.dataset.g].s+=bank();S.banked.push(S.round);renderTeams();renderFeud()});
+  renderFeudCtl();
   $("rounds").innerHTML=F.map((_,i)=>`<button data-r="${i}" aria-current="${i===S.round}">${i+1}</button>`).join("");
-  $("rounds").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.round=+b.dataset.r;S.open=[];S.strikes=0;renderFeud()});
+  $("rounds").querySelectorAll("button").forEach(b=>b.onclick=()=>act(()=>{S.round=+b.dataset.r;resetRound();renderFeud();renderTeams()}));
   $("double").textContent="Double points: "+(S.dbl?"on":"off");
 }
+function renderFeudCtl(){
+  const el=$("awardF"),g=S.banked[S.round],T=S.teams;let h;
+  if(g!=null)h=`<span class="fmsg">${esc(T[g]?T[g].n:"")} won this round</span>${S.round<F.length-1?`<button class="btn gold" id="nextR">Next round →</button>`:""}`;
+  else if(S.control==null)h=`<span class="fmsg">Face-off! Who plays this round?</span>${T.map((t,i)=>`<button class="btn gold" data-c="${i}">${esc(t.n)}</button>`).join("")}`;
+  else if(S.stealing){const st=stealer();h=`<span class="fmsg">${esc(T[st].n)}, one guess to steal!</span><button class="btn gold" data-g="${st}">Stolen: give ${bank()} to ${esc(T[st].n)}</button><button class="btn ghost" data-g="${S.control}">Missed: give to ${esc(T[S.control].n)}</button>`}
+  else h=`<span class="fmsg">${esc(T[S.control].n)} playing</span><button class="btn gold" data-g="${S.control}">Give ${bank()} to ${esc(T[S.control].n)}</button>`;
+  el.innerHTML=h;
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>act(()=>{S.control=+b.dataset.c;S.stealing=false;renderTeams();renderFeud()}));
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>act(()=>giveBank(+b.dataset.g)));
+  const nr=$("nextR");if(nr)nr.onclick=()=>act(()=>{S.round++;resetRound();renderFeud();renderTeams()});
+}
+function giveBank(i){
+  const t=S.teams[i];t.f+=bank();S.banked[S.round]=i;S.stealing=false;
+  renderTeams();renderFeud();sfx.win();
+  if(!S.feudWon&&t.f>=WIN){S.feudWon=true;setTimeout(()=>celebrate(t.n,`win Family Feud with ${t.f} points`),600)}
+}
+function strike(){
+  act(()=>{
+    if(S.stealing||S.strikes>=3){S.strikes=0;S.stealing=false}
+    else{S.strikes++;if(S.strikes===3&&S.control!=null&&S.banked[S.round]==null)S.stealing=true}
+    renderTeams();renderFeud();
+    if(S.strikes){beep(110,.5);const x=$("bigx");x.textContent="✕".repeat(S.strikes);x.hidden=false;clearTimeout(x._t);x._t=setTimeout(()=>x.hidden=true,900)}
+  });
+}
 
+/* ---------- views and buttons ---------- */
 function renderView(){
   $("view-j").hidden=S.view!=="j";$("view-f").hidden=S.view!=="f";
   $("tab-j").setAttribute("aria-selected",S.view==="j");$("tab-f").setAttribute("aria-selected",S.view==="f");
 }
-function renderAll(){renderTeams();renderBoard();renderFeud();renderView()}
+function renderAll(){renderBoard();renderFeud();renderView();renderTeams()}
 
-$("tab-j").onclick=()=>{S.view="j";renderView()};
-$("tab-f").onclick=()=>{S.view="f";renderView()};
-$("addTeam").onclick=()=>{S.teams.push({n:"Team "+(S.teams.length+1),s:0});renderAll()};
+$("tab-j").onclick=()=>{S.view="j";save();renderView();renderTeams()};
+$("tab-f").onclick=()=>{S.view="f";save();renderView();renderTeams()};
+$("addTeam").onclick=()=>act(()=>{S.teams.push({n:"Team "+(S.teams.length+1),s:0,f:0});renderAll()});
 $("finalBtn").onclick=()=>openFinal(0);
-$("resetJ").onclick=()=>{S.used=[];S.teams.forEach(t=>t.s=0);renderAll()};
-$("resetF").onclick=()=>{S.round=0;S.open=[];S.strikes=0;S.banked=[];S.teams.forEach(t=>t.s=0);renderAll()};
-$("revealAll").onclick=()=>{S.open=F[S.round].a.map((_,i)=>i);renderFeud()};
-$("double").onclick=()=>{S.dbl=!S.dbl;renderFeud()};
+$("resetJ").onclick=()=>act(()=>{S.used=[];S.dd=pickDD();S.picker=0;S.finalDone={};S.teams.forEach(t=>t.s=0);renderAll()});
+$("resetF").onclick=()=>act(()=>{S.round=0;resetRound();S.banked={};S.feudWon=false;S.teams.forEach(t=>t.f=0);renderAll()});
+$("revealAll").onclick=()=>act(()=>{S.free=F[S.round].a.map((_,i)=>i).filter(i=>!S.open.includes(i));sfx.reveal();renderFeud()});
+$("double").onclick=()=>act(()=>{S.dbl=!S.dbl;renderFeud()});
+$("strike").onclick=strike;
+$("undo").onclick=undo;
+$("keys").onclick=help;
 
+/* ---------- sound ---------- */
 let ac;
 function tone(f,t0,d,type,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 const sfx={
   open:()=>[784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.4,"triangle",.1)),
   reveal:()=>{tone(1047,0,.7,"sine",.16);tone(1568,0,.7,"sine",.08);tone(2093,.12,.6,"sine",.06)},
-  ding:()=>{tone(880,0,.9,"sine",.2);tone(1760,0,.6,"sine",.07);tone(2640,0,.3,"sine",.03)}
+  ding:()=>{tone(880,0,.9,"sine",.2);tone(1760,0,.6,"sine",.07);tone(2640,0,.3,"sine",.03)},
+  dd:()=>{[523,659,784,1047,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.08,.45,"triangle",.11))},
+  win:()=>{[659,784,1047].forEach((f,i)=>tone(f,i*.09,.5,"sine",.14))},
+  fanfare:()=>{[[523,0],[659,.15],[784,.3],[1047,.45],[784,.75],[1047,.9]].forEach(([f,t])=>{tone(f,t,.9,"triangle",.13);tone(f*2,t,.6,"sine",.04)})}
 };
 function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
-$("strike").onclick=()=>{S.strikes=S.strikes>=3?0:S.strikes+1;renderFeud();if(S.strikes){beep(110,.5);const x=$("bigx");x.textContent="✕".repeat(S.strikes);x.hidden=false;clearTimeout(x._t);x._t=setTimeout(()=>x.hidden=true,900)}};
-
+/* ---------- timer ---------- */
 let tLeft=0,tId=null;
 const tb=$("timer");
 function tShow(){tb.textContent=tId?`⏱ ${tLeft}s`:"⏱ 30s";tb.classList.toggle("low",!!tId&&tLeft<=5)}
-tb.onclick=()=>{
-  if(tId){clearInterval(tId);tId=null;tShow();return}
-  tLeft=30;beep(660,.1);
+function stopTimer(){clearInterval(tId);tId=null;tShow()}
+function startTimer(){
+  clearInterval(tId);tLeft=30;beep(660,.1);
   tId=setInterval(()=>{tLeft--;if(tLeft<=5&&tLeft>0)beep(880,.08);if(tLeft<=0){clearInterval(tId);tId=null;beep(220,.8);tb.textContent="⏱ Time!";tb.classList.add("low");setTimeout(tShow,2000);return}tShow()},1000);
   tShow();
-};
+}
+function toggleTimer(){tId?stopTimer():startTimer()}
+tb.onclick=toggleTimer;
+
+/* ---------- winner celebration ---------- */
+let celRaf=0;
+function celebrate(big,sub,top){
+  const el=$("cel");
+  el.innerHTML=`<canvas id="celc"></canvas><div class="celbox"><div class="celtop">${esc(top||"And the winner is")}</div><div class="celbig">${esc(big)}</div><div class="celsub">${esc(sub)}</div><button class="btn gold" id="celx">Back to the game</button></div>`;
+  el.hidden=false;sfx.fanfare();
+  const cv=$("celc"),ctx=cv.getContext("2d"),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const cols=["#ff8fc0","#93c9ff","#93e4bf","#c6b1ff","#86dfe4","#ff4f9a","#2a6fd6"];
+  const P=Array.from({length:170},()=>({x:Math.random()*W,y:-Math.random()*H,s:7+Math.random()*10,v:1.4+Math.random()*2.8,a:Math.random()*6.28,w:(Math.random()-.5)*.16,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()<.4}));
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(still)P.forEach(p=>p.y=Math.random()*H);
+  const frame=()=>{
+    ctx.clearRect(0,0,W,H);
+    for(const p of P){
+      if(!still){p.y+=p.v;p.x+=Math.sin(p.a)*1.1;p.a+=p.w;if(p.y>H+20){p.y=-20;p.x=Math.random()*W}}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;
+      if(p.r){ctx.beginPath();ctx.arc(0,0,p.s/2,0,7);ctx.fill()}else ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+      ctx.restore();
+    }
+    if(!still)celRaf=requestAnimationFrame(frame);
+  };
+  frame();
+  $("celx").onclick=closeCel;
+}
+function closeCel(){cancelAnimationFrame(celRaf);$("cel").hidden=true;$("cel").innerHTML=""}
+
+/* ---------- help and keyboard ---------- */
+function help(){
+  const ov=$("ov");if(!ov.hidden)return;
+  ov.dataset.k="";
+  ov.innerHTML=`<button class="btn ghost close" id="ovx">Close</button><div class="meta">Host keyboard shortcuts</div><div class="keys"><kbd>Space</kbd><span>Start or stop the 30-second timer</span><kbd>A</kbd><span>Show the answer</span><kbd>1</kbd><span>to <kbd>6</kbd> flip a Family Feud answer</span><kbd>X</kbd><span>Strike</span><kbd>U</kbd><span>Undo (or Cmd+Z)</span><kbd>F</kbd><span>Full screen on or off</span><kbd>Esc</kbd><span>Close or go back</span><kbd>?</kbd><span>Show this list</span></div>`;
+  ov.hidden=false;$("ovx").onclick=closeOv;
+}
+function toggleFs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+$("fs").onclick=toggleFs;
+const fsLabel=()=>{$("fs").textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"};
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
+document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
+  if(e.key==="Escape"){if(!$("cel").hidden)closeCel();else if(!$("ov").hidden)closeOv();return}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undo();return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==="f")toggleFs();
+  else if(k===" "||k==="t"){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();toggleTimer()}
+  else if(k==="u")undo();
+  else if(k==="?"||k==="h")help();
+  else if(k==="a"){const b=$("showA");if(b&&!$("ov").hidden)b.click()}
+  else if(S.view==="f"&&$("ov").hidden&&$("cel").hidden){
+    if(/^[1-6]$/.test(k)){const b=$("slots").querySelector(`button[data-i="${+k-1}"]`);if(b&&!b.classList.contains("open"))b.click()}
+    else if(k==="x")strike();
+  }
+});
+
+/* ---------- garland ---------- */
 const G=$("garland");
 function drawGarland(){
   const W=G.clientWidth;if(!W)return;
@@ -329,11 +509,6 @@ function drawGarland(){
   G.innerHTML=`<path d="${path}" fill="none" stroke="#c3c9d4" stroke-width="2"/>`+items;
 }
 const gro=new ResizeObserver(drawGarland);gro.observe(G);
-function toggleFs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
-$("fs").onclick=toggleFs;
-const fsLabel=()=>{$("fs").textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"};
-document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv();if((e.key==="f"||e.key==="F")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey)toggleFs()});
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
