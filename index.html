@@ -82,6 +82,45 @@ h1 span{color:var(--ink)}
 .note{color:var(--muted);font-size:14px;margin:12px 0 0}
 [hidden]{display:none!important}
 @media(max-width:600px){.slots{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cat{min-height:52px;padding:6px 2px;font-size:10px;text-transform:none;overflow-wrap:normal;hyphens:auto}.tile{aspect-ratio:1/1}.team{flex-basis:140px}}
+/* big screen / TV: fill the whole screen, no scrolling, everything sized to the screen height */
+@media(min-width:900px) and (min-height:500px){
+.wrap{max-width:none;height:100vh;display:flex;flex-direction:column;padding-block:.6vh 1.6vh;padding-left:max(2.5vw,16px);padding-right:max(2.5vw,16px)}
+.garland{height:6vh;margin:0 0 .4vh}
+header{margin-bottom:1.2vh;flex-wrap:nowrap}
+h1{font-size:min(5.4vh,3.6vw)}
+.tabs button{font-size:min(2.2vh,1.6vw);padding:.8vh 1.6vw;min-height:5vh}
+.bar{margin-bottom:1.2vh;flex-wrap:nowrap}
+.team{padding:.6vh 1vw;border-radius:1.4vh}
+.team input{font-size:min(2.8vh,1.9vw)}
+.team .sc{font-size:min(4.2vh,2.8vw)}
+.btn{font-size:min(2.2vh,1.6vw);min-height:5vh;padding:.8vh 1.2vw}
+.timer{font-size:min(2.8vh,2vw);min-width:9vw}
+#view-j,#view-f{flex:1;min-height:0;display:flex;flex-direction:column}
+.board{flex:1;min-height:0;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:1vh;padding:1vh;border-width:1.4vh}
+.cat{font-size:min(2.6vh,1.7vw);min-height:9vh;padding:.8vh .6vw;border-radius:1vh}
+.tile{aspect-ratio:auto;font-size:min(7.5vh,4.6vw);border-radius:1.4vh}
+.below{margin-top:1.2vh}
+.below>span,.note{display:none}
+.feud{flex:1;min-height:0;display:flex;flex-direction:column;border-width:1.4vh;padding:2vh 2vw}
+.fq{margin-bottom:2vh;flex-wrap:nowrap}
+.fq h2{font-size:min(5vh,3.2vw)}
+.bank{font-size:min(7vh,4.6vw);padding:.6vh 1.6vw}
+.bank small{font-size:min(1.8vh,1.2vw)}
+.slots{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:1.4vh}
+.slot{min-height:0;font-size:min(4.4vh,2.8vw);padding:0 1.6vw;border-radius:1.4vh;border-width:3px}
+.slot .n{width:8vh;height:8vh;font-size:4.4vh}
+.slot .p{font-size:min(5vh,3.2vw);padding:.4vh 1vw}
+.x{font-size:6vh}
+.fctl{margin-top:2vh}
+.rounds button{font-size:min(2.4vh,1.6vw);min-width:5vh;min-height:5vh}
+.ov{gap:3.5vh}
+.ov .meta{font-size:min(3.4vh,2.4vw)}
+.ov .clue{font-size:min(7.5vh,5vw);max-width:88vw}
+.ov .ans{font-size:min(6.5vh,4.4vw);padding:1.6vh 2.4vw}
+.award{padding:1.2vh 1.2vw;min-width:14vw;border-radius:1.6vh}
+.award b{font-size:min(2.6vh,1.8vw)}
+.wager{font-size:min(2.6vh,1.8vw);width:10vw}
+}
 @media(prefers-reduced-motion:no-preference){.slot.open{animation:flip .35s ease}@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}}
 </style>
 </head>
@@ -101,6 +140,7 @@ h1 span{color:var(--ink)}
     <div class="tools">
       <button class="btn timer" id="timer">⏱ 30s</button>
       <button class="btn ghost" id="addTeam">+ Team</button>
+      <button class="btn ghost" id="fs" title="Full screen (F)">⛶ Full screen</button>
     </div>
   </div>
 
@@ -289,7 +329,11 @@ function drawGarland(){
   G.innerHTML=`<path d="${path}" fill="none" stroke="#c3c9d4" stroke-width="2"/>`+items;
 }
 const gro=new ResizeObserver(drawGarland);gro.observe(G);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv()});
+function toggleFs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+$("fs").onclick=toggleFs;
+const fsLabel=()=>{$("fs").textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"};
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv();if((e.key==="f"||e.key==="F")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey)toggleFs()});
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
