@@ -254,7 +254,7 @@ const PAL=[["#ffd9ea","#ff9fca","#d63c83"],["#d9edff","#93c9ff","#2a6fd6"],["#d6
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="xmas-game-night-v2",WIN=300;
-const PLAYERS=["Kat","Mark","Denise","Sarah","Andrew","Alisha","Simone","Samantha","Kari","Laura","Brian"];
+const PLAYERS=["Sarah","Andrew","Alesha","Kat","Mark","Symone","Denise","Laura","Brian","SamJo"],PLAYERS_V=2;
 const DEFNAMES=["Elves","Reindeer","Snowmen","Gingerbread"];
 let S,hist=[];
 
@@ -278,7 +278,7 @@ function start(d){
   S=Object.assign(fresh(),(d&&d.teams)?d:(load()||{}));
   S.teams.forEach(t=>{t.s=t.s||0;t.f=t.f||0});
   if(!S.banked||Array.isArray(S.banked))S.banked={};
-  if(!Array.isArray(S.players))S.players=PLAYERS.slice();
+  if(!Array.isArray(S.players)||S.playersV!==PLAYERS_V){S.players=PLAYERS.slice();S.playersV=PLAYERS_V}
   window.claude?.hot?.snapshot?.(()=>S);
   renderAll();updUndo();save();
 }
