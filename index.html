@@ -102,8 +102,23 @@ kbd{font:800 .72em Nunito,sans-serif;background:rgba(255,255,255,.35);border-rad
 .celbig{font:400 clamp(48px,14vh,160px)/1 Bungee,sans-serif;color:var(--gold);text-shadow:0 6px 0 #ffd1e6;overflow-wrap:anywhere}
 .celsub{font:800 clamp(18px,3.4vh,36px) Nunito,sans-serif;color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.dd{animation:shine 2s linear infinite}@keyframes shine{to{background-position:200% 0}}}
+.hdr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ico{min-width:44px;padding:8px 12px;font-size:18px}
+.tn{flex:1;display:flex;flex-direction:column;min-width:0}
+.mem{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.ov{overflow-y:auto;justify-content:safe center}
+.setup{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;text-align:left}
+.setup label{display:block;font-weight:800;margin-bottom:6px}
+.setup textarea{width:min(320px,80vw);font:700 17px/1.5 Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--tile);border-radius:12px;padding:10px 12px;resize:vertical}
+.setup .row{justify-content:flex-start}
+.shuf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;width:min(1200px,92vw)}
+.scol{background:#fff;border:3px solid var(--l);border-radius:16px;padding:14px 16px;min-height:28vh;text-align:left}
+.scol h3{margin:0 0 8px;font:400 clamp(18px,3.4vh,34px)/1.1 Bungee,sans-serif;color:var(--d)}
+.chip{display:block;font:900 clamp(18px,3.6vh,40px)/1.35 Nunito,sans-serif;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.chip{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}}
+@media(max-width:600px){.shuf{grid-template-columns:minmax(0,1fr)}.scol{min-height:0}}
 [hidden]{display:none!important}
-@media(max-width:600px){.slots{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cat{min-height:52px;padding:6px 2px;font-size:10px;text-transform:none;overflow-wrap:normal;hyphens:auto}.tile{aspect-ratio:1/1}.team{flex-basis:140px}}
+@media(max-width:600px){.slots{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cat{min-height:52px;padding:6px 2px;font-size:10px;text-transform:none;overflow-wrap:normal;hyphens:auto}.tile{aspect-ratio:1/1}.team{flex-basis:100%}.bar>.tools{flex:1 1 100%}.bar>.tools .timer{width:100%}}
 /* big screen / TV: fill the whole screen, no scrolling, everything sized to the screen height */
 @media(min-width:900px) and (min-height:500px){
 .wrap{max-width:none;height:100vh;display:flex;flex-direction:column;padding-block:.6vh 1.6vh;padding-left:max(2.5vw,16px);padding-right:max(2.5vw,16px)}
@@ -125,6 +140,9 @@ h1{font-size:min(5.4vh,3.6vw)}
 .note{display:none}
 .status,.fmsg{font-size:min(2.6vh,1.8vw)}
 .turn{font-size:min(1.8vh,1.2vw);padding:.4vh .8vw;min-height:3.6vh}
+.mem{font-size:min(1.6vh,1.1vw)}
+.hdr{flex-wrap:nowrap;gap:.8vw}
+.ico{min-width:5vh;font-size:min(2.6vh,1.8vw);padding:.6vh .9vw}
 .dd{font-size:min(11vh,7vw)}
 .ov .sub{font-size:min(2.8vh,1.9vw);max-width:60vw}
 .feud{flex:1;min-height:0;display:flex;flex-direction:column;border-width:1.4vh;padding:2vh 2vw}
@@ -155,9 +173,18 @@ h1{font-size:min(5.4vh,3.6vw)}
   <svg class="garland" id="garland" aria-hidden="true"></svg>
   <header>
     <h1>Christmas <span>Game Night</span></h1>
-    <div class="tabs" role="tablist">
-      <button id="tab-j" role="tab" aria-selected="true">Jeopardy</button>
-      <button id="tab-f" role="tab" aria-selected="false">Family Feud</button>
+    <div class="hdr">
+      <div class="tools">
+        <button class="btn ghost ico" id="undo" title="Undo (U)" aria-label="Undo" disabled>↶</button>
+        <button class="btn ghost" id="addTeam">+ Team</button>
+        <button class="btn ghost" id="shuf" title="Shuffle players into teams (S)">⤨ Shuffle teams</button>
+        <button class="btn ghost ico" id="keys" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        <button class="btn ghost ico" id="fs" title="Full screen (F)" aria-label="Full screen">⛶</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button id="tab-j" role="tab" aria-selected="true">Jeopardy</button>
+        <button id="tab-f" role="tab" aria-selected="false">Family Feud</button>
+      </div>
     </div>
   </header>
 
@@ -165,10 +192,6 @@ h1{font-size:min(5.4vh,3.6vw)}
     <div id="teams" style="display:contents"></div>
     <div class="tools">
       <button class="btn timer" id="timer">⏱ 30s</button>
-      <button class="btn ghost" id="undo" title="Undo (U)" disabled>↶ Undo</button>
-      <button class="btn ghost" id="addTeam">+ Team</button>
-      <button class="btn ghost" id="keys" title="Keyboard shortcuts (?)">⌨ Keys</button>
-      <button class="btn ghost" id="fs" title="Full screen (F)">⛶ Full screen</button>
     </div>
   </div>
 
@@ -231,6 +254,8 @@ const PAL=[["#ffd9ea","#ff9fca","#d63c83"],["#d9edff","#93c9ff","#2a6fd6"],["#d6
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="xmas-game-night-v2",WIN=300;
+const PLAYERS=["Kat","Mark","Denise","Sarah","Andrew","Alisha","Simone","Samantha","Kari","Laura","Brian"];
+const DEFNAMES=["Elves","Reindeer","Snowmen","Gingerbread"];
 let S,hist=[];
 
 /* ---------- state, saving, undo ---------- */
@@ -253,6 +278,7 @@ function start(d){
   S=Object.assign(fresh(),(d&&d.teams)?d:(load()||{}));
   S.teams.forEach(t=>{t.s=t.s||0;t.f=t.f||0});
   if(!S.banked||Array.isArray(S.banked))S.banked={};
+  if(!Array.isArray(S.players))S.players=PLAYERS.slice();
   window.claude?.hot?.snapshot?.(()=>S);
   renderAll();updUndo();save();
 }
@@ -263,7 +289,7 @@ function stealer(){return S.control==null?null:(S.control+1)%S.teams.length}
 function turnIdx(){return S.view==="j"?S.picker:(S.stealing?stealer():S.control)}
 function renderTeams(){
   const k=sk(),on=turnIdx(),lab=S.view==="j"?"Picks next":(S.stealing?"Stealing":"Playing");
-  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team${i===on?" on":""}"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}"><button class="turn${i===on?" on":""}" data-turn="${i}" title="${S.view==="j"?"Make this team pick next":"Give this team control"}">${i===on?lab:"☆"}</button><span class="sc${t[k]<0?" neg":""}">${t[k]}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
+  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team${i===on?" on":""}"><div class="tn"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}">${t.m&&t.m.length?`<span class="mem" title="${esc(t.m.join(", "))}">${esc(t.m.join(", "))}</span>`:""}</div><button class="turn${i===on?" on":""}" data-turn="${i}" title="${S.view==="j"?"Make this team pick next":"Give this team control"}">${i===on?lab:"☆"}</button><span class="sc${t[k]<0?" neg":""}">${t[k]}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
   S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||"Team "+(i+1);save();renderStatus();if(S.view==="f")renderFeudCtl()}});
   document.querySelectorAll("[data-turn]").forEach(b=>b.onclick=()=>act(()=>{const i=+b.dataset.turn;if(S.view==="j")S.picker=i;else{S.control=i;S.stealing=false}renderTeams();renderStatus();if(S.view==="f")renderFeud()}));
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>act(()=>{S.teams.splice(+b.dataset.rm,1);S.picker=Math.min(S.picker,S.teams.length-1);if(S.control!=null&&S.control>=S.teams.length){S.control=null;S.stealing=false}renderAll()}));
@@ -413,6 +439,51 @@ $("double").onclick=()=>act(()=>{S.dbl=!S.dbl;renderFeud()});
 $("strike").onclick=strike;
 $("undo").onclick=undo;
 $("keys").onclick=help;
+$("shuf").onclick=()=>shuffleTeams();
+
+/* ---------- shuffle players into teams ---------- */
+let dealT=[];
+function shuffleTeams(){
+  const ov=$("ov");if(!ov.hidden)return;
+  ov.dataset.k="";
+  let n=S.teams.length>2?S.teams.length:3;
+  const setup=()=>{
+    dealT.forEach(clearTimeout);dealT=[];
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Close</button><div class="dd">Shuffle teams</div><div class="setup"><div><label for="plist">Players, one per line</label><textarea id="plist" rows="11" spellcheck="false">${esc(S.players.join("\n"))}</textarea></div><div><label>How many teams?</label><div class="row" id="nrow"></div><p class="sub" id="sizes" style="margin-top:12px"></p><div class="row" style="margin-top:18px"><button class="btn gold" id="go">Shuffle!</button></div></div></div>`;
+    const names=()=>$("plist").value.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+    const upd=()=>{
+      $("nrow").innerHTML=[2,3,4].map(x=>`<button class="btn ${x===n?"gold":"ghost"}" data-n="${x}">${x}</button>`).join("");
+      $("nrow").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{n=+b.dataset.n;upd()});
+      const p=names().length,base=Math.floor(p/n),extra=p%n;
+      $("sizes").textContent=p<n?`Add at least ${n} players.`:`${p} players → teams of ${Array.from({length:n},(_,i)=>base+(i<extra?1:0)).join(", ")}`;
+    };
+    $("plist").oninput=upd;upd();
+    $("go").onclick=()=>{const p=names();if(p.length<n)return;S.players=p;save();deal(p)};
+    $("ovx").onclick=closeShuf;
+  };
+  const deal=p=>{
+    const a=p.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    const groups=Array.from({length:n},()=>[]);a.forEach((x,i)=>groups[i%n].push(x));
+    const tname=i=>S.teams[i]?S.teams[i].n:DEFNAMES[i]||"Team "+(i+1);
+    ov.innerHTML=`<button class="btn ghost close" id="ovx">Close</button><div class="dd">The teams are…</div><div class="shuf" style="--n:${n}">${groups.map((g,i)=>`<div class="scol" style="--l:${PAL[i%5][1]};--d:${PAL[i%5][2]}"><h3>${esc(tname(i))}</h3><div id="col${i}"></div></div>`).join("")}</div><div class="row"><button class="btn ghost" id="again">Shuffle again</button><button class="btn ghost" id="edit">Edit players</button><button class="btn gold" id="use">Use these teams</button></div>`;
+    const still=matchMedia("(prefers-reduced-motion: reduce)").matches,gap=still?0:380;
+    dealT=a.map((x,i)=>setTimeout(()=>{const c=$("col"+(i%n));if(!c)return;const s=document.createElement("span");s.className="chip";s.textContent=x;c.appendChild(s);if(!still)tone(660+(i%n)*110,0,.25,"sine",.1);if(i===a.length-1)sfx.win()},gap*(i+1)));
+    $("again").onclick=()=>deal(p);
+    $("edit").onclick=setup;
+    $("use").onclick=()=>act(()=>{
+      while(S.teams.length<n)S.teams.push({n:tname(S.teams.length),s:0,f:0});
+      S.teams.length=n;
+      S.teams.forEach((t,i)=>t.m=groups[i]);
+      S.picker=Math.min(S.picker,n-1);
+      if(S.control!=null&&S.control>=n){S.control=null;S.stealing=false}
+      closeShuf();renderAll();
+    });
+    $("ovx").onclick=closeShuf;
+  };
+  ov.hidden=false;setup();
+}
+function closeShuf(){dealT.forEach(clearTimeout);dealT=[];closeOv()}
 
 /* ---------- sound ---------- */
 let ac;
@@ -470,16 +541,16 @@ function closeCel(){cancelAnimationFrame(celRaf);$("cel").hidden=true;$("cel").i
 function help(){
   const ov=$("ov");if(!ov.hidden)return;
   ov.dataset.k="";
-  ov.innerHTML=`<button class="btn ghost close" id="ovx">Close</button><div class="meta">Host keyboard shortcuts</div><div class="keys"><kbd>Space</kbd><span>Start or stop the 30-second timer</span><kbd>A</kbd><span>Show the answer</span><kbd>1</kbd><span>to <kbd>6</kbd> flip a Family Feud answer</span><kbd>X</kbd><span>Strike</span><kbd>U</kbd><span>Undo (or Cmd+Z)</span><kbd>F</kbd><span>Full screen on or off</span><kbd>Esc</kbd><span>Close or go back</span><kbd>?</kbd><span>Show this list</span></div>`;
+  ov.innerHTML=`<button class="btn ghost close" id="ovx">Close</button><div class="meta">Host keyboard shortcuts</div><div class="keys"><kbd>Space</kbd><span>Start or stop the 30-second timer</span><kbd>A</kbd><span>Show the answer</span><kbd>1</kbd><span>to <kbd>6</kbd> flip a Family Feud answer</span><kbd>X</kbd><span>Strike</span><kbd>U</kbd><span>Undo (or Cmd+Z)</span><kbd>S</kbd><span>Shuffle players into teams</span><kbd>F</kbd><span>Full screen on or off</span><kbd>Esc</kbd><span>Close or go back</span><kbd>?</kbd><span>Show this list</span></div>`;
   ov.hidden=false;$("ovx").onclick=closeOv;
 }
 function toggleFs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 $("fs").onclick=toggleFs;
-const fsLabel=()=>{$("fs").textContent=(document.fullscreenElement||document.webkitFullscreenElement)?"⛶ Exit full screen":"⛶ Full screen"};
+const fsLabel=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$("fs").title=on?"Exit full screen (F)":"Full screen (F)";$("fs").setAttribute("aria-label",on?"Exit full screen":"Full screen")};
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
-  if(e.key==="Escape"){if(!$("cel").hidden)closeCel();else if(!$("ov").hidden)closeOv();return}
+  if(e.key==="Escape"){if(!$("cel").hidden)closeCel();else if(!$("ov").hidden)closeShuf();return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undo();return}
   if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase();
@@ -487,6 +558,7 @@ document.addEventListener("keydown",e=>{
   else if(k===" "||k==="t"){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();toggleTimer()}
   else if(k==="u")undo();
   else if(k==="?"||k==="h")help();
+  else if(k==="s")shuffleTeams();
   else if(k==="a"){const b=$("showA");if(b&&!$("ov").hidden)b.click()}
   else if(S.view==="f"&&$("ov").hidden&&$("cel").hidden){
     if(/^[1-6]$/.test(k)){const b=$("slots").querySelector(`button[data-i="${+k-1}"]`);if(b&&!b.classList.contains("open"))b.click()}
