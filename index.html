@@ -279,6 +279,7 @@ function start(d){
   S.teams.forEach(t=>{t.s=t.s||0;t.f=t.f||0});
   if(!S.banked||Array.isArray(S.banked))S.banked={};
   if(!Array.isArray(S.players)||S.playersV!==PLAYERS_V){S.players=PLAYERS.slice();S.playersV=PLAYERS_V}
+  S.teams.forEach((t,i)=>{if((!t.n||/^Team \d+$/.test(t.n))&&DEFNAMES[i])t.n=DEFNAMES[i]});
   window.claude?.hot?.snapshot?.(()=>S);
   renderAll();updUndo();save();
 }
@@ -290,7 +291,7 @@ function turnIdx(){return S.view==="j"?S.picker:(S.stealing?stealer():S.control)
 function renderTeams(){
   const k=sk(),on=turnIdx(),lab=S.view==="j"?"Picks next":(S.stealing?"Stealing":"Playing");
   $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team${i===on?" on":""}"><div class="tn"><input id="tn${i}" aria-label="Team name" value="${esc(t.n)}">${t.m&&t.m.length?`<span class="mem" title="${esc(t.m.join(", "))}">${esc(t.m.join(", "))}</span>`:""}</div><button class="turn${i===on?" on":""}" data-turn="${i}" title="${S.view==="j"?"Make this team pick next":"Give this team control"}">${i===on?lab:"☆"}</button><span class="sc${t[k]<0?" neg":""}">${t[k]}</span>${S.teams.length>2?`<button class="sm" data-rm="${i}" aria-label="Remove team">×</button>`:""}</div>`).join("");
-  S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||"Team "+(i+1);save();renderStatus();if(S.view==="f")renderFeudCtl()}});
+  S.teams.forEach((t,i)=>{$("tn"+i).oninput=e=>{t.n=e.target.value||DEFNAMES[i]||"Team "+(i+1);save();renderStatus();if(S.view==="f")renderFeudCtl()}});
   document.querySelectorAll("[data-turn]").forEach(b=>b.onclick=()=>act(()=>{const i=+b.dataset.turn;if(S.view==="j")S.picker=i;else{S.control=i;S.stealing=false}renderTeams();renderStatus();if(S.view==="f")renderFeud()}));
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>act(()=>{S.teams.splice(+b.dataset.rm,1);S.picker=Math.min(S.picker,S.teams.length-1);if(S.control!=null&&S.control>=S.teams.length){S.control=null;S.stealing=false}renderAll()}));
   $("addTeam").hidden=S.teams.length>=4;
@@ -430,7 +431,7 @@ function renderAll(){renderBoard();renderFeud();renderView();renderTeams()}
 
 $("tab-j").onclick=()=>{S.view="j";save();renderView();renderTeams()};
 $("tab-f").onclick=()=>{S.view="f";save();renderView();renderTeams()};
-$("addTeam").onclick=()=>act(()=>{S.teams.push({n:"Team "+(S.teams.length+1),s:0,f:0});renderAll()});
+$("addTeam").onclick=()=>act(()=>{S.teams.push({n:DEFNAMES[S.teams.length]||"Team "+(S.teams.length+1),s:0,f:0});renderAll()});
 $("finalBtn").onclick=()=>openFinal(0);
 $("resetJ").onclick=()=>act(()=>{S.used=[];S.dd=pickDD();S.picker=0;S.finalDone={};S.teams.forEach(t=>t.s=0);renderAll()});
 $("resetF").onclick=()=>act(()=>{S.round=0;resetRound();S.banked={};S.feudWon=false;S.teams.forEach(t=>t.f=0);renderAll()});
